@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Семья Хейтер | GTA 5 RP</title>
+    <style>
+        /* ===== ОБЩИЕ СТИЛИ ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            background: #0a0a0a;
+            color: #fff;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ===== ФОН С ПЛАВНО МЕНЯЮЩИМИСЯ КАРТИНКАМИ ===== */
+        .bg-slideshow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-slideshow img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            opacity: 0;
+            transition: opacity 1.8s ease-in-out;
+            filter: brightness(0.35);
+            image-rendering: auto;
+            background: #0a0a0a;
+        }
+
+        .bg-slideshow img.active {
+            opacity: 1;
+        }
+
+        /* ===== ЗВЁЗДЫ ===== */
+        #star-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ===== ДЕКОРАТИВНЫЕ КАРТИНКИ ПО БОКАМ ===== */
+        .side-decor {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 2;
+            width: 120px;
+            height: 300px;
+            pointer-events: none;
+            opacity: 0.6;
+            animation: sideFloat 4s ease-in-out infinite alternate;
+        }
+
+        .side-decor-left {
+            left: 10px;
+            animation-delay: 0s;
+        }
+
+        .side-decor-right {
+            right: 10px;
+            animation-delay: 2s;
+        }
+
+        .side-decor img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 0 30px rgba(255, 255, 255, 0.1));
+            animation: sideGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes sideFloat {
+            0% { transform: translateY(-50%) translateX(0) scale(1); }
+            100% { transform: translateY(-45%) translateX(10px) scale(1.05); }
+        }
+
+        @keyframes sideGlow {
+            0% { filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.05)) brightness(0.6); }
+            100% { filter: drop-shadow(0 0 50px rgba(255, 255, 255, 0.15)) brightness(0.8); }
+        }
+
+        /* ===== ОСНОВНОЙ КОНТЕНТ ===== */
+        .container {
+            position: relative;
+            z-index: 3;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ===== ШАПКА ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 30px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+            gap: 15px;
+            transition: all 0.4s ease;
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.02);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.03) 0%, transparent 60%);
+            animation: headerGlow 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes headerGlow {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(5%, 5%); }
+        }
+
+        .header:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 60px rgba(255, 255, 255, 0.04);
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-logo img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            animation: logoGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes logoGlow {
+            0% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.05); }
+            100% { box-shadow: 0 0 40px rgba(255, 255, 255, 0.1); }
+        }
+
+        .header-logo img:hover {
+            transform: rotate(15deg) scale(1.1);
+        }
+
+        .header-logo h1 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 0%, #888888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 3px;
+        }
+
+        .header-logo span {
+            font-size: 0.9rem;
+            color: #666;
+            letter-spacing: 1px;
+        }
+
+        .header-social {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-social a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 8px 18px;
+            border-radius: 60px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            transition: 0.4s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .header-social a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px) scale(1.03);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.05);
+        }
+
+        .header-social a svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        /* ===== ГЕРОЙ ===== */
+        .hero {
+            text-align: center;
+            padding: 70px 20px 60px;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            margin-bottom: 50px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.03) 0%, transparent 60%);
+            animation: heroGlow 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes heroGlow {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(5%, 5%); }
+        }
+
+        .hero h1 {
+            font-size: 4.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 0%, #aaaaaa 50%, #777777 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            animation: textGlow 4s ease-in-out infinite alternate;
+            letter-spacing: 5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes textGlow {
+            0% { filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.05)); }
+            100% { filter: drop-shadow(0 0 40px rgba(255, 255, 255, 0.1)); }
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: #999;
+            max-width: 600px;
+            margin: 0 auto 30px;
+            line-height: 1.8;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero .btn {
+            padding: 16px 40px;
+            border-radius: 60px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            font-size: 1.05rem;
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero .btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 60%);
+            opacity: 0;
+            transition: 0.4s ease;
+        }
+
+        .hero .btn:hover::after {
+            opacity: 1;
+        }
+
+        .hero .btn-primary {
+            background: linear-gradient(135deg, #ffffff, #aaaaaa);
+            color: #0a0a0a;
+            border: none;
+            box-shadow: 0 5px 30px rgba(255, 255, 255, 0.1);
+        }
+
+        .hero .btn-primary:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 15px 50px rgba(255, 255, 255, 0.15);
+        }
+
+        .hero .btn:hover {
+            transform: translateY(-4px);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* ===== ФОРМА ===== */
+        .apply-section {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(15px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 40px 35px;
+            margin-bottom: 50px;
+            transition: all 0.4s ease;
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.02);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .apply-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.02) 0%, transparent 60%);
+            animation: formGlow 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes formGlow {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(10%, 10%); }
+        }
+
+        .apply-section:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 60px rgba(255, 255, 255, 0.03);
+        }
+
+        .apply-section h2 {
+            font-size: 2.2rem;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #ffffff, #aaaaaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            z-index: 1;
+        }
+
+        .apply-section p {
+            color: #aaa;
+            margin-bottom: 25px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #bbb;
+            transition: color 0.3s ease;
+        }
+
+        .form-group label .hint {
+            color: #666;
+            font-weight: 400;
+            font-size: 0.85rem;
+        }
+
+        .discord-field {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 14px 18px;
+            color: #ccc;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            pointer-events: none;
+            user-select: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== СТИЛИ ДЛЯ ВСЕХ ПОЛЕЙ (ПРОЗРАЧНЫЕ) ===== */
+        .apply-section input,
+        .apply-section textarea {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 12px;
+            color: #ffffff !important;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.4s ease;
+            font-family: inherit;
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(5px);
+            margin-bottom: 0;
+        }
+
+        .apply-section input::placeholder,
+        .apply-section textarea::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .apply-section input:focus,
+        .apply-section textarea:focus {
+            border-color: rgba(255, 255, 255, 0.3) !important;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.05);
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.08) !important;
+        }
+
+        .apply-section input:hover,
+        .apply-section textarea:hover {
+            border-color: rgba(255, 255, 255, 0.15) !important;
+        }
+
+        .apply-section textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .apply-section button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #ffffff, #b0b0b0);
+            border: none;
+            border-radius: 60px;
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #0a0a0a;
+            cursor: pointer;
+            transition: 0.4s ease;
+            box-shadow: 0 5px 30px rgba(255, 255, 255, 0.1);
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 1;
+            margin-top: 10px;
+        }
+
+        .apply-section button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 50px rgba(255, 255, 255, 0.15);
+        }
+
+        /* ===== ПОДСКАЗКА ДЛЯ ОТКАТОВ СТРЕЛЬБЫ ===== */
+        .recoil-hint {
+            display: block;
+            color: #ffffff;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 4px 10px;
+            border-radius: 8px;
+            border-left: 3px solid #ffffff;
+        }
+
+        /* ===== ПОПАП ===== */
+        .custom-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: popupFadeIn 0.5s ease;
+        }
+
+        .custom-popup.show {
+            display: flex !important;
+        }
+
+        @keyframes popupFadeIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .popup-content {
+            background: rgba(20, 20, 30, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 45px 35px;
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .popup-content::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.03) 0%, transparent 60%);
+            animation: popupGlow 6s ease-in-out infinite alternate;
+        }
+
+        @keyframes popupGlow {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(10%, 10%); }
+        }
+
+        .popup-content img {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 20px;
+            animation: popupImgPulse 2s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes popupImgPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(255, 255, 255, 0.05); }
+            50% { transform: scale(1.05); box-shadow: 0 0 40px rgba(255, 255, 255, 0.1); }
+        }
+
+        .popup-content h2 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .popup-content p {
+            font-size: 1rem;
+            color: #aaa;
+            line-height: 1.6;
+            margin-top: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .popup-content .close-btn {
+            margin-top: 30px;
+            padding: 12px 35px;
+            background: linear-gradient(135deg, #ffffff, #b0b0b0);
+            border: none;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #0a0a0a;
+            cursor: pointer;
+            transition: 0.4s ease;
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+
+        .popup-content .close-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 35px rgba(255, 255, 255, 0.15);
+        }
+
+        /* ===== ФУТЕР ===== */
+        .footer {
+            text-align: center;
+            padding: 30px 0 20px;
+            color: #555;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer a {
+            color: #777;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer a:hover {
+            color: #fff;
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 1024px) {
+            .side-decor {
+                width: 80px;
+                height: 200px;
+            }
+            .side-decor-left {
+                left: 5px;
+            }
+            .side-decor-right {
+                right: 5px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            .hero p {
+                font-size: 1rem;
+            }
+            .hero {
+                padding: 40px 20px 30px;
+            }
+            .apply-section {
+                padding: 25px 20px;
+            }
+            .apply-section h2 {
+                font-size: 1.7rem;
+            }
+            .hero .btn {
+                padding: 14px 30px;
+                font-size: 0.95rem;
+            }
+            .side-decor {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 2.2rem;
+                letter-spacing: 2px;
+            }
+            .hero p {
+                font-size: 0.95rem;
+            }
+            .popup-content {
+                padding: 30px 20px;
+            }
+            .popup-content h2 {
+                font-size: 1.3rem;
+            }
+            .header-social a {
+                padding: 6px 14px;
+                font-size: 0.75rem;
+            }
+            .header-logo h1 {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ФОН ===== -->
+    <div class="bg-slideshow" id="bgSlideshow">
+        <img src="https://i.imgur.com/pus9mRw.jpeg" alt="Фон 1" class="active">
+        <img src="https://i.imgur.com/yyfT2ub.png" alt="Фон 2">
+        <img src="https://i.imgur.com/CErTzOr.jpeg" alt="Фон 3">
+        <img src="https://i.imgur.com/WnI8Ebn.jpeg" alt="Фон 4">
+        <img src="https://i.imgur.com/GOAWjFJ.jpeg" alt="Фон 5">
+        <img src="https://i.imgur.com/gTJGXRO.png" alt="Фон 6">
+    </div>
+
+    <!-- ===== ЗВЁЗДЫ ===== -->
+    <canvas id="star-canvas"></canvas>
+
+    <!-- ===== ДЕКОРАТИВНЫЕ КАРТИНКИ ПО БОКАМ ===== -->
+    <div class="side-decor side-decor-left">
+        <img src="https://i.imgur.com/pVh1tvn.jpeg" alt="Декор слева">
+    </div>
+    <div class="side-decor side-decor-right">
+        <img src="https://i.imgur.com/pVh1tvn.jpeg" alt="Декор справа">
+    </div>
+
+    <div class="container">
+
+        <!-- ===== ШАПКА ===== -->
+        <header class="header">
+            <div class="header-logo">
+                <img src="https://i.imgur.com/Yvuj1AH.png" alt="Хейтер">
+                <div>
+                    <h1>ХЕЙТЕР</h1>
+                    <span>GTA 5 RP • Rockford</span>
+                </div>
+            </div>
+            <div class="header-social">
+                <a href="https://www.twitch.tv/rijom" target="_blank">
+                    <svg viewBox="0 0 24 24"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/></svg>
+                    Twitch
+                </a>
+                <a href="https://t.me/rijomm" target="_blank">
+                    <svg viewBox="0 0 24 24"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.161c-.18 1.896-.962 6.502-1.36 8.627-.168.9-.5 1.201-.82 1.23-.697.064-1.226-.461-1.901-.904-1.056-.693-1.653-1.124-2.678-1.8-1.185-.781-.417-1.21.258-1.91.176-.183 3.24-2.97 3.3-3.22.008-.032.015-.148-.055-.21-.07-.062-.173-.041-.247-.024-.107.025-1.807 1.148-5.102 3.373-.484.332-.922.493-1.314.485-.432-.008-1.264-.245-1.882-.447-.756-.247-1.357-.378-1.305-.799.027-.219.329-.443.904-.67 3.521-1.535 5.869-2.547 7.045-3.036 3.356-1.394 4.054-1.636 4.51-1.644.1-.002.325.023.471.14.123.1.157.234.173.343.017.109.037.356.02.536z"/></svg>
+                    Telegram
+                </a>
+                <a href="https://www.youtube.com/@rijomx" target="_blank">
+                    <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                    YouTube
+                </a>
+            </div>
+        </header>
+
+        <!-- ===== ГЕРОЙ ===== -->
+        <section class="hero">
+            <h1>СЕМЬЯ ХЕЙТЕР</h1>
+            <p>Медийная семья на сервере Rockford. Дерзкие, агрессивные — Стань частью истории.</p>
+            <div class="btn-group">
+                <a href="#apply" class="btn btn-primary">📩 Подать заявку</a>
+                <a href="moments.html" class="btn" id="momentsBtn">🎬 Лучшие моменты</a>
+            </div>
+        </section>
+
+        <!-- ===== ФОРМА ===== -->
+        <div id="apply" class="apply-section">
+            <h2>📩 Подать заявку</h2>
+            <p>Заполни форму, и мы свяжемся с тобой в Discord.</p>
+
+            <div class="form-group">
+                <label>Твой Discord <span class="hint">(автоматически)</span></label>
+                <div class="discord-field" id="discordDisplay">
+                    🔒 <span id="discordText">Загрузка...</span>
+                </div>
+                <input type="hidden" id="discord" name="discord" value="">
+            </div>
+
+            <form id="application-form">
+                <input type="text" id="name" placeholder="Твоё имя" required>
+                <input type="number" id="age" placeholder="Твой возраст" required min="1" max="99">
+                <input type="text" id="nickname" placeholder="Игровой ник" required>
+                
+                <!-- ===== ПОЛЕ БЕЗ ДУБЛИРУЮЩЕГО LABEL ===== -->
+                <div class="form-group">
+                    <input type="text" id="recoil" placeholder="Откаты стрельбы" required>
+                    <span class="recoil-hint">⚠️ (полный откат мувики - нарезки не подходят)</span>
+                </div>
+                
+                <input type="text" id="family_history" placeholder="История семей" required>
+                <textarea id="message" placeholder="Почему ты хочешь вступить?" required></textarea>
+                <button type="submit">Отправить заявку</button>
+            </form>
+        </div>
+
+        <!-- ===== ФУТЕР ===== -->
+        <div class="footer">
+            <p>© 2026 Семья Хейтер | GTA 5 RP | Rockford</p>
+            <p style="margin-top: 5px;">
+                <a href="https://www.twitch.tv/rijom" target="_blank">Twitch</a> •
+                <a href="https://t.me/rijomm" target="_blank">Telegram</a> •
+                <a href="https://www.youtube.com/@rijomx" target="_blank">YouTube</a>
+            </p>
+        </div>
+
+    </div>
+
+    <!-- ===== ПОПАП ===== -->
+    <div id="successPopup" class="custom-popup">
+        <div class="popup-content">
+            <img src="https://i.postimg.cc/SsctjYFh/zavantazenna.jpg" alt="Успех">
+            <h2>✅ Ваша заявка успешно отправлена в Discord Hater!</h2>
+            <p style="font-size: 1rem; color: #a0ffa0; margin-top: 5px;">
+                🎫 Вы будете перенаправлены на сервер через несколько секунд...
+            </p>
+            <button class="close-btn" onclick="closePopup()">Отлично!</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== ЗВЁЗДЫ =====
+        const canvas = document.getElementById('star-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let stars = [];
+        const STAR_COUNT = 200;
+        const MAX_SPEED = 0.4;
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        function createStars() {
+            stars = [];
+            for (let i = 0; i < STAR_COUNT; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: Math.random() * 2 + 0.5,
+                    speedX: (Math.random() - 0.5) * MAX_SPEED * 2,
+                    speedY: (Math.random() - 0.5) * MAX_SPEED * 2,
+                    opacity: Math.random() * 0.7 + 0.2,
+                    twinkleSpeed: 0.01 + Math.random() * 0.03,
+                    twinklePhase: Math.random() * Math.PI * 2,
+                });
+            }
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, width, height);
+            const time = Date.now() / 1000;
+            for (let star of stars) {
+                const twinkle = Math.sin(time * star.twinkleSpeed + star.twinklePhase) * 0.3 + 0.7;
+                const opacity = star.opacity * twinkle;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${opacity})`;
+                ctx.fill();
+                star.x += star.speedX;
+                star.y += star.speedY;
+                if (star.x < 0 || star.x > width) star.speedX *= -1;
+                if (star.y < 0 || star.y > height) star.speedY *= -1;
+            }
+            requestAnimationFrame(drawStars);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            createStars();
+        });
+
+        resizeCanvas();
+        createStars();
+        drawStars();
+
+        // ===== ФОН =====
+        const bgImages = document.querySelectorAll('#bgSlideshow img');
+        let currentIndex = 0;
+
+        function changeBackground() {
+            bgImages.forEach(img => img.classList.remove('active'));
+            currentIndex = (currentIndex + 1) % bgImages.length;
+            bgImages[currentIndex].classList.add('active');
+        }
+
+        setInterval(changeBackground, 5000);
+
+        // ===== КНОПКА "ЛУЧШИЕ МОМЕНТЫ" =====
+        document.getElementById('momentsBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const isNetlify = window.location.hostname.includes('netlify.app');
+            const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+            
+            let url;
+            if (isNetlify) {
+                url = '/moments.html';
+            } else if (isLocal) {
+                url = 'moments.html';
+            } else {
+                url = 'moments.html';
+            }
+            
+            window.location.href = url;
+        });
+
+        // ===== DISCORD ИЗ URL =====
+        function getDiscordFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('user') || params.get('discord') || null;
+        }
+
+        const discord = getDiscordFromURL();
+        const discordDisplay = document.getElementById('discordText');
+        const discordInput = document.getElementById('discord');
+
+        if (discord) {
+            discordDisplay.textContent = discord;
+            discordInput.value = discord;
+        } else {
+            discordDisplay.textContent = 'Не указан';
+            discordInput.value = '';
+        }
+
+        // ===== ФОРМА =====
+        const form = document.getElementById('application-form');
+        const popup = document.getElementById('successPopup');
+
+        function closePopup() {
+            popup.classList.remove('show');
+        }
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            function cleanText(text) {
+                return text.replace(/["\n\r\t]/g, ' ').trim();
+            }
+
+            const name = cleanText(document.getElementById('name').value);
+            const age = cleanText(document.getElementById('age').value);
+            const discord = cleanText(document.getElementById('discord').value);
+            const nickname = cleanText(document.getElementById('nickname').value);
+            const recoil = cleanText(document.getElementById('recoil').value);
+            const family_history = cleanText(document.getElementById('family_history').value);
+            const message = cleanText(document.getElementById('message').value);
+
+            if (!name || !age || !discord || !nickname || !recoil || !family_history || !message) {
+                alert('Пожалуйста, заполните все поля.');
+                return;
+            }
+
+            try {
+                await fetch('https://hook.us2.make.com/md9sfbmpm2hep0ucvpjm3ber1suplgbf', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name, age, discord, nickname, recoil, family_history, message
+                    })
+                });
+            } catch (error) {
+                // Игнорируем ошибки
+            }
+
+            popup.classList.add('show');
+            form.reset();
+
+            setTimeout(() => {
+                window.location.href = 'https://discord.gg/hxter';
+            }, 2500);
+        });
+
+        popup.addEventListener('click', function(e) {
+            if (e.target === popup) {
+                closePopup();
+            }
+        });
+
+        console.log('🔥 Сайт Семья Хейтер!');
+    </script>
+
+</body>
+</html>
